@@ -1,21 +1,4 @@
-interface GrapesJSEditor {
-  getHtml(): string;
-  getCss(): string;
-  BlockManager: {
-    add(id: string, block: Record<string, any>): void;
-  };
-  Panels: {
-    getButton(panelId: string, buttonId: string): { set(key: string, val: any): void } | null;
-  };
-}
-
-interface GrapesJSGlobal {
-  init(config: Record<string, any>): GrapesJSEditor;
-}
-
-declare const grapesjs: GrapesJSGlobal;
-
-const initGrapesEditor = (): GrapesJSEditor => {
+const initGrapesEditor = () => {
   const editor = grapesjs.init({
     container: '#gjs',
     fromElement: true,
@@ -127,7 +110,7 @@ const initGrapesEditor = (): GrapesJSEditor => {
           attributes: { class: 'fa fa-picture-o' },
           content: `
             <a href="#" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background-color: #2c3e50; color: #ffffff; text-decoration: none; border-radius: 6px; cursor: pointer;">
-              <span data-gjs-type="text">&#9654; Image Button</span>
+              <span data-gjs-type="text">▶ Image Button</span>
             </a>
           `
         },
