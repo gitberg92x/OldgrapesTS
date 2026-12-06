@@ -5,7 +5,9 @@ const initGrapesEditor = () => {
     height: '100vh',
     width: 'auto',
     storageManager: false,
+    allowScripts: 1,
     blockManager: {
+      appendOnClick: true,
       blocks: [
         // --- CONTAINERS & LAYOUT ---
         {
@@ -73,7 +75,16 @@ const initGrapesEditor = () => {
           label: 'Text Box',
           category: 'Inputs & Buttons',
           attributes: { class: 'fa fa-i-cursor' },
-          content: '<input type="text" placeholder="Enter text here..." style="padding: 8px 12px; border: 1px solid #ccc; border-radius: 4px; width: 220px;" />'
+          content: {
+            type: 'custom-input',
+            attributes: { type: 'text', placeholder: 'Enter text here...' },
+            style: {
+              padding: '8px 12px',
+              border: '1px solid #ccc',
+              'border-radius': '4px',
+              width: '220px'
+            }
+          }
         },
         {
           id: 'textarea',
@@ -101,18 +112,55 @@ const initGrapesEditor = () => {
           label: 'Button',
           category: 'Inputs & Buttons',
           attributes: { class: 'fa fa-hand-pointer-o' },
-          content: '<button type="button" style="padding: 10px 20px; background-color: #3b97e3; color: #ffffff; border: none; border-radius: 4px; cursor: pointer; font-size: 14px;">Click Me</button>'
+          content: {
+            type: 'custom-button',
+            content: 'Click Me',
+            attributes: { type: 'button', onclick: "alert('Button clicked!')" },
+            style: {
+              padding: '10px 20px',
+              'background-color': '#3b97e3',
+              color: '#ffffff',
+              border: 'none',
+              'border-radius': '4px',
+              cursor: 'pointer',
+              'font-size': '14px'
+            }
+          }
         },
         {
           id: 'image-button',
           label: 'Image Button',
           category: 'Inputs & Buttons',
           attributes: { class: 'fa fa-picture-o' },
-          content: `
-            <a href="#" style="display: inline-flex; align-items: center; gap: 8px; padding: 8px 16px; background-color: #2c3e50; color: #ffffff; text-decoration: none; border-radius: 6px; cursor: pointer;">
-              <span data-gjs-type="text">▶ Image Button</span>
-            </a>
-          `
+          content: {
+            type: 'custom-image-button',
+            attributes: { onclick: "alert('Image button clicked!')" },
+            style: {
+              display: 'inline-flex',
+              'align-items': 'center',
+              gap: '8px',
+              padding: '8px 16px',
+              'background-color': '#2c3e50',
+              color: '#ffffff',
+              border: 'none',
+              'border-radius': '6px',
+              cursor: 'pointer',
+              'font-size': '14px'
+            },
+            components: [
+              {
+                type: 'image',
+                attributes: {
+                  src: "data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='20' height='20' fill='white' viewBox='0 0 24 24'><path d='M8 5v14l11-7z'/></svg>"
+                },
+                style: { width: '20px', height: '20px' }
+              },
+              {
+                type: 'text',
+                content: 'Image Button'
+              }
+            ]
+          }
         },
 
         // --- MEDIA & EXTRAS ---
@@ -156,11 +204,79 @@ const initGrapesEditor = () => {
     }
   });
 
-  // Automatically open the Blocks panel on startup
-  const openBlocksBtn = editor.Panels.getButton('views', 'open-blocks');
-  if (openBlocksBtn) {
-    openBlocksBtn.set('active', true);
-  }
+  const domc = editor.DomComponents;
+
+  // Custom Button with editable OnClick (JS) trait in Settings (gear icon)
+  domc.addType('custom-button', {
+    extend: 'text',
+    model: {
+      defaults: {
+        tagName: 'button',
+        droppable: false,
+        traits: [
+          'id',
+          'title',
+          {
+            type: 'text',
+            label: 'OnClick (JS)',
+            name: 'onclick',
+            placeholder: "e.g. alert('Hello!')"
+          }
+        ]
+      }
+    },
+    isComponent: (el) => el.tagName === 'BUTTON'
+  });
+
+  // Custom Image Button with editable OnClick (JS) trait
+  domc.addType('custom-image-button', {
+    model: {
+      defaults: {
+        tagName: 'button',
+        droppable: true,
+        traits: [
+          'id',
+          'title',
+          {
+            type: 'text',
+            label: 'OnClick (JS)',
+            name: 'onclick',
+            placeholder: "e.g. alert('Clicked!')"
+          }
+        ]
+      }
+    }
+  });
+
+  // Custom Text Box with editable Placeholder and Name traits
+  domc.addType('custom-input', {
+    model: {
+      defaults: {
+        tagName: 'input',
+        void: true,
+        droppable: false,
+        traits: [
+          'id',
+          'name',
+          {
+            type: 'text',
+            label: 'Placeholder',
+            name: 'placeholder',
+            placeholder: 'Enter placeholder...'
+          }
+        ]
+      }
+    },
+    isComponent: (el) => el.tagName === 'INPUT'
+  });
+
+  // Open the Blocks panel after the editor finishes rendering
+  editor.on('load', () => {
+    const openBlocksBtn = editor.Panels.getButton('views', 'open-blocks');
+    if (openBlocksBtn) {
+      openBlocksBtn.set('active', true);
+    }
+  });
 
   return editor;
 };
